@@ -1,0 +1,11 @@
+generuj
+dane/
+btree
+data.bin
+index.bin
+build/
+komendy_demo.txt
+.venv/
+wyniki/
+sprawozdanie.pdf
+wyniki_eksperymentu.csv
