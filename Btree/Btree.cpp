@@ -112,7 +112,7 @@ bool Btree::insert(const Record& record) {
 }
 
 void Btree::insertAtLevel(std::vector<Step>& path, int level, int key, int addr, int rightChild) {
-    Step& step = path[level];
+    Step& step = path[level]; 
     Node& node = step.node;
 
     if (!node.isFull()) {
@@ -120,9 +120,9 @@ void Btree::insertAtLevel(std::vector<Step>& path, int level, int key, int addr,
         pager.writeNode(step.pageNo, node);
         return;
     }
-
+    
     std::vector<int> keys, addrs, children;
-    gather(node, keys, addrs, children);
+    gather(node, keys, addrs, children); 
     keys.insert(keys.begin() + step.pos, key);
     addrs.insert(addrs.begin() + step.pos, addr);
     children.insert(children.begin() + step.pos + 1, rightChild);
@@ -338,6 +338,11 @@ void Btree::printTree() {
     printSubtree(root, 0);
 }
 
+void Btree::printFiles() {
+    pager.printAll();
+    data.printAll();
+}
+
 void Btree::printSubtree(int pageNo, int level) {
     Node node = pager.readNode(pageNo);
     std::cout << std::string(level * 4, ' ') << "[strona " << pageNo << "]";
@@ -373,3 +378,4 @@ void Btree::inorderSubtree(int pageNo) {
         inorderSubtree(node.getChild(node.keyCount()));
     }
 }
+

@@ -1,8 +1,8 @@
 #pragma once
-
+#include <iostream>
 #include <cstdio>
 #include <string>
-
+#include <vector>
 #include "Record.h"
 
  
@@ -37,4 +37,5 @@ public:
     long getReads() const;
     long getWrites() const;
     void resetCounters();
+    void printAll();
 };

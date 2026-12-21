@@ -54,4 +54,5 @@ public:
 
     int getPageCount() const;
     int getSlotCount() const;
+    void printFiles();
 };

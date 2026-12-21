@@ -75,6 +75,52 @@ void Pager::freePage(int pageNo) {
 
 int Pager::getRoot() const { return header.root; }
 
+void Pager::printAll() {
+    std::vector<Node> pages(header.pageCount);
+    std::vector<bool> isFree(header.pageCount, false);
+    for (int k = 0; k < header.pageCount; ++k) {
+        long offset = static_cast<long>(sizeof(header)) + static_cast<long>(k) * static_cast<long>(sizeof(Node));
+        std::fseek(file, offset, SEEK_SET);
+        if (std::fread(&pages[k], sizeof(Node), 1, file) != 1) {
+            pages[k] = Node();
+        }
+    }
+    int current = header.freeListHead;
+    for (int steps = 0; current != NO_PAGE && current >= 0 && current < header.pageCount && steps < header.pageCount; ++steps) {
+        isFree[current] = true;
+        current = pages[current].getParent();
+    }
+
+    std::cout << "Plik indeksu: korzen=" << header.root << ", stron=" << header.pageCount
+              << ", poczatek listy wolnych=" << header.freeListHead << "\n";
+    std::cout << "  (klucze w postaci klucz(adres rekordu))\n";
+    for (int k = 0; k < header.pageCount; ++k) {
+        const Node& node = pages[k];
+        std::cout << "  [strona " << k << "] ";
+        if (isFree[k]) {
+            int next = node.getParent();
+            std::cout << "WOLNA, nastepna wolna: ";
+            if (next == NO_PAGE) {
+                std::cout << "brak (koniec listy)\n";
+            } else {
+                std::cout << next << "\n";
+            }
+            continue;
+        }
+        std::cout << (node.isLeaf() ? "lisc    " : "wewn.   ") << "klucze:";
+        for (int i = 0; i < node.keyCount(); ++i) {
+            std::cout << " " << node.getKey(i) << "(" << node.getAddr(i) << ")";
+        }
+        if (!node.isLeaf()) {
+            std::cout << "   dzieci:";
+            for (int i = 0; i <= node.keyCount(); ++i) {
+                std::cout << " " << node.getChild(i);
+            }
+        }
+        std::cout << "\n";
+    }
+}
+
 void Pager::setRoot(int pageNo) { header.root = pageNo; }
 
 int Pager::getPageCount() const { return header.pageCount; }

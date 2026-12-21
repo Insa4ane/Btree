@@ -80,6 +80,39 @@ void DataFile::remove(int address) {
 
 int DataFile::getSlotCount() const { return header.slotCount; }
 
+void DataFile::printAll() {
+    std::vector<Record> slots(header.slotCount);
+    std::vector<bool> isFree(header.slotCount, false);
+    for (int a = 0; a < header.slotCount; ++a) {
+        long offset = static_cast<long>(sizeof(header)) + static_cast<long>(a) * static_cast<long>(sizeof(Record));
+        std::fseek(file, offset, SEEK_SET);
+        if (std::fread(&slots[a], sizeof(Record), 1, file) != 1) {
+            slots[a] = Record();
+        }
+    }
+    int current = header.freeListHead;
+    for (int steps = 0; current != NO_SLOT && current >= 0 && current < header.slotCount && steps < header.slotCount; ++steps) {
+        isFree[current] = true;
+        current = slots[current].getKey();
+    }
+
+    std::cout << "Plik danych: slotow=" << header.slotCount << ", poczatek listy wolnych=" << header.freeListHead << "\n";
+    for (int a = 0; a < header.slotCount; ++a) {
+        std::cout << "  [adres " << a << "] ";
+        if (isFree[a]) {
+            int next = slots[a].getKey();
+            std::cout << "WOLNY, nastepny wolny: ";
+            if (next == NO_SLOT) {
+                std::cout << "brak (koniec listy)\n";
+            } else {
+                std::cout << next << "\n";
+            }
+        } else {
+            std::cout << "klucz=" << slots[a].getKey() << "  x=" << slots[a].getX() << "  y=" << slots[a].getY() << "\n";
+        }
+    }
+}
+
 long DataFile::getReads() const { return reads; }
 
 long DataFile::getWrites() const { return writes; }

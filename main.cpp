@@ -19,6 +19,7 @@ void printHelp() {
               << "  D klucz       usun rekord\n"
               << "  P             wypisz strukture drzewa\n"
               << "  T             wypisz rekordy rosnaco po kluczu\n"
+              << "  W             wypisz zawartosc plikow indeksu i danych\n"
               << "  L plik        wczytaj rekordy z pliku (linie: klucz x y)\n"
               << "  F plik        wykonaj komendy z pliku\n"
               << "  Z [plik.csv]  wykonaj eksperyment (wyniki do pliku CSV)\n"
@@ -119,7 +120,9 @@ bool executeCommand(Btree& tree, const std::string& line, bool& quit) {
         tree.printTree();
     } else if (c == 'T') {
         tree.printInOrder();
-    } else if (c == 'L') {
+    } else if (c == 'W') {
+        tree.printFiles();
+    }  else if (c == 'L') {
         std::string path;
         if (!(in >> path)) {
             std::cout << "Uzycie: L plik\n";
